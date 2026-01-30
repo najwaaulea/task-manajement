@@ -1,0 +1,37 @@
+name: User Service CI
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'user-service/**' 
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: 'user-service/package-lock.json'
+
+      - name: Install Dependencies
+        run: |
+          cd user-service
+          npm install
+
+      - name: Run Unit Tests
+        run: |
+          cd user-service
+          npm run test -- --passWithNoTests # Agar tidak error jika belum ada file .spec.ts
+
+      - name: Build Application
+        run: |
+          cd user-service
+          npm run build
